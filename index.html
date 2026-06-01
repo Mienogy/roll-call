@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bisaya Dev Vibe Checker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+
+        .option-card:hover {
+            border-color: #38bdf8;
+            background-color: #1e293b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="quiz-container" class="max-w-2xl w-full bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+        <!-- Header -->
+        <div id="quiz-header" class="mb-8">
+            <h1 class="text-3xl font-extrabold mb-2 text-sky-400">Roll Call Checker</h1>
+            <p class="text-slate-400 text-sm uppercase tracking-widest font-semibold italic">Unsay status nato karon?</p>
+            <div class="w-full bg-slate-800 h-2 mt-6 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-sky-500 h-full transition-all duration-500" style="width: 10%;"></div>
+            </div>
+        </div>
+
+        <!-- Question View -->
+
+        <div id="question-view">
+            <h2 id="question-text" class="text-xl font-medium mb-6 leading-relaxed h-20">Nag-loading pa...</h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options injected here -->
+            </div>
+        </div>
+
+        <!-- Result View -->
+        <div id="result-view" class="hidden text-center space-y-6 animate-in fade-in duration-700">
+            <h2 class="text-slate-400 uppercase tracking-widest text-sm font-bold">Ang Imong Role Karon:</h2>
+            <h1 id="result-title" class="text-4xl font-extrabold text-white">Archetype</h1>
+            <p id="result-description" class="text-lg text-slate-300 leading-relaxed max-w-md mx-auto"></p>
+            
+            <div class="pt-8 border-t border-slate-800">
+                <p class="text-xs text-slate-500 mb-4 italic">I-screenshot ni unya i-send sa group chat!</p>
+                <button onclick="resetQuiz()" class="px-6 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-sm transition-colors">Sulayan og usab</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const questions = [
+            {
+                q: "Unsay status sa imong hitsura sayo sa buntag (9:00 AM)?",
+                options: [
+                    { text: "Hapsay kaayo, murag walay problema sa kinabuhi.", type: "hawan" },
+                    { text: "Naka-hoodie na, andam na makig-gubat sa code.", type: "warrior" },
+                    { text: "Nangita na og kinsay pwedeng mahagad og kape.", type: "tabi" },
+                    { text: "Nag-huna-huna unsay lami isud-an inig paniudto.", type: "foodie" }
+                ]
+            },
+            {
+                q: "Naay kalit nga meeting unya wala pa ka naligo. Unsa imong buhaton?",
+                options: [
+                    { text: "I-ready ang notes ug mo-join dayon (Audio ra).", type: "hawan" },
+                    { text: "Mo-join pero i-mute ang mic ug i-off ang camera permi.", type: "warrior" },
+                    { text: "Mo-message sa group chat: 'Wait guys, hinay akong internet.'", type: "tabi" },
+                    { text: "Mukaon lang sa kilid samtang naminaw sa huddle.", type: "foodie" }
+                ]
+
+            },
+            {
+                q: "Pila ka tabs ang abli sa imong browser karon?",
+                options: [
+                    { text: "Limpyo kaayo, lima ra jud kabuok.", type: "hawan" },
+                    { text: "Daghan na kaayo, di na makita ang mga icons.", type: "warrior" },
+                    { text: "Puro documentation ug chatGPT.", type: "tabi" },
+                    { text: "Puro YouTube, Discord ug Facebook.", type: "foodie" }
+                ]
+            },
+            {
+                q: "Unsa imong main 'fuel' para makatrabaho?",
+                options: [
+                    { text: "Tubig lang, stay healthy para sa future.", type: "hawan" },
+                    { text: "Black coffee nga pait pa sa imong lovelife.", type: "warrior" },
+                    { text: "Milo kay para wala lang.", type: "tabi" },
+                    { text: "Chichirya ug unsa pang snacks ang naa sa lamesa (Di lang gyud pasakop CHAR).", type: "foodie" }
+                ]
+            },
+
+            {
+                q: "Unsay hitsura sa imong lamesa karon?",
+                options: [
+                    { text: "Murag display sa mall, walay abog.", type: "hawan" },
+                    { text: "Puro kable, keyboard, ug mouse pads.", type: "warrior" },
+                    { text: "Naay mga tanom or action figures para nindot tan-awon.", type: "tabi" },
+                    { text: "Baso/Bag/Tubig/Kaguol (CHAR)", type: "foodie" }
+                ]
+            },
+            {
+                q: "Naay ni-send og meme sa group chat samtang seryoso ang tanan. Ikaw ang:",
+                options: [
+                    { text: "Ang mo-seen ra kay busy sa task.", type: "hawan" },
+                    { text: "Ang mo-react og 'Haha' human mobalik sa code.", type: "warrior" },
+                    { text: "Ang mo-reply og mas kataw-anan pa nga meme.", type: "tabi" },
+                    { text: "Ang mo-ingon og: 'Ayaw ana guys, hapit na ting-kaon.'", type: "foodie" }
+                ]
+            },
+            {
+
+                q: "Unsa imong ginapaminaw samtang nag-trabaho?",
+                options: [
+                    { text: "Silence. Silence is golden.", type: "hawan" },
+                    { text: "Rock/Pop/EDM/Love/Jazz/Lofi", type: "warrior" },
+                    { text: "Podcast/Shows", type: "tabi" },
+                    { text: "Instrumental Music/Rain/Storm/Weather Sounds", type: "foodie" }
+                ]
+            },
+            {
+                q: "Kinsay sige og 'Seen' sa chat pero dili motingog?",
+                options: [
+                    { text: "Dili man ko tig-seen, mo-reply jud ko dayon.", type: "hawan" },
+                    { text: "Ako na, kay focused kaayo ko sa gitrabaho.", type: "warrior" },
+                    { text: "Mo-tingog ra ko kung naay i-announce nga holiday.", type: "tabi" },
+                    { text: "Mo-seen ra ko i-mention ko or maka-uyon or maka-relate sa topic .", type: "foodie" }
+                ]
+            },
+            {
+                q: "Status inig human sa break (Roll Call time):",
+
+                options: [
+                    { text: "Ready na mo-submit sa update.", type: "hawan" },
+                    { text: "Naka-overtime na gani daan sa wala pa ang break.", type: "warrior" },
+                    { text: "Sige pa og tabi sa kauban bisag human na ang break.", type: "tabi" },
+                    { text: "Nag-huna-huna na unsay nindot nga panihapon.", type: "foodie" }
+                ]
+            },
+            {
+                q: "Last na: Kung mahimo ka nga usa ka gadget sa opisina, unsa ka?",
+                options: [
+                    { text: "Ang Calendar: Way sipyat sa schedule.", type: "hawan" },
+                    { text: "Ang Server: Kusog mo-init kay daghang huna-hunaon.", type: "warrior" },
+                    { text: "Ang Water Dispenser: Tambayanan sa tanan.", type: "tabi" },
+                    { text: "Ang Microwave: Init permi ang vibe.", type: "foodie" }
+                ]
+            }
+        ];
+
+        const results = {
+
+            hawan: {
+                title: "Ang 'Hawan Master'",
+                description: "Organisado kaayo ka. Murag limpyo imong bank account sa katin-aw sa imong trabaho. Ikaw ang tig-remind sa tanan kung unsa nay buhaton."
+            },
+            warrior: {
+                title: "Ang 'Overtime Warrior'",
+                description: "Ang kape mao nay imong dugo. Wala kay pahuway hangtod dili mahuman ang task. Ang workstation mao nay imong tinuod nga balay."
+            },
+            tabi: {
+                title: "Ang 'Ghost of the GC'",
+                description: "Naa ra ka permi, pero sige ra og 'Seen'. Pero inig ting-storya na bahin sa chika or holiday, ikaw ang una sa tanan!"
+            },
+            foodie: {
+                title: "Ang 'Chief Eating Officer'",
+                description: "Mas kabalo paka sa menu sa silingan kaysa sa documentation sa project. Ang imong motivation sa trabaho kay ang next nga snacks."
+            }
+        };
+
+        let currentQuestion = 0;
+
+        let scores = { hawan: 0, warrior: 0, tabi: 0, foodie: 0 };
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-text').innerText = q.q;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border border-slate-800 bg-slate-800/50 transition-all duration-200 text-slate-300 hover:bg-slate-800 hover:border-sky-500 hover:text-white";
+                btn.innerText = opt.text;
+                btn.onclick = () => selectOption(opt.type);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+        }
+
+
+        function selectOption(type) {
+            scores[type]++;
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('question-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('progress-bar').style.width = "100%";
+            document.getElementById('quiz-header').classList.add('opacity-50');
+
+            const topType = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+            const result = results[topType];
+
+
+            document.getElementById('result-title').innerText = result.title;
+            document.getElementById('result-description').innerText = result.description;
+        }
+
+        function resetQuiz() {
+            currentQuestion = 0;
+            scores = { hawan: 0, warrior: 0, tabi: 0, foodie: 0 };
+            document.getElementById('question-view').classList.remove('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('quiz-header').classList.remove('opacity-50');
+            loadQuestion();
+        }
+
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>
+
+
